@@ -1,0 +1,17 @@
+# Python bytecode files
+__pycache__/
+*.pyc
+
+# Pygbag web build artifacts
+source/build/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# System specific files
+.DS_Store
+Thumbs.db
