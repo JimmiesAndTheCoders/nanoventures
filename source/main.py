@@ -9,7 +9,7 @@ pygame.init()
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption("Nanoventures - Build 2")
+pygame.display.set_caption("Nanoventures - Build 2.5")
 
 clock = pygame.time.Clock()
 fps = 60
@@ -24,7 +24,7 @@ all_sprites = pygame.sprite.Group()
 all_sprites.add(player)
 
 title_font = Text("assets/fonts/cressida.ttf", 36, (255, 255, 255))
-hud_font = Text("assets/fonts/montserrat.ttf", 10, (200, 200, 200))
+hud_font = Text("assets/fonts/montserrat.ttf", 14, (200, 205, 215))
 
 score = 0
 running = True
