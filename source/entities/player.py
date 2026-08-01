@@ -5,11 +5,9 @@ class Player(pygame.sprite.Sprite):
         super().__init__()
 
         self.image = pygame.Surface((32, 64))
-        self.image.fill(((34, 175, 245)))
+        self.image.fill((34, 175, 245))
 
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
+        self.rect = self.image.get_rect(topleft=(x, y))
 
         self.vx = 0
         self.vy = 0
@@ -21,28 +19,55 @@ class Player(pygame.sprite.Sprite):
     def handle_input(self):
         keys = pygame.key.get_pressed()
 
+        # Horizontal Movement
         self.vx = 0
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
             self.vx = -self.speed
         if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
             self.vx = self.speed
         
-        if (keys[pygame.K_UP] or keys[pygame.K_w]) and self.on_ground:
+        # Jump Trigger
+        if (keys[pygame.K_UP] or keys[pygame.K_w] or keys[pygame.K_SPACE]) and self.on_ground:
             self.vy = self.jump_force
             self.on_ground = False
-    
-    def update(self):
+
+    def update(self, tiles=None):
+        if tiles is None or isinstance(tiles, type):
+            tiles = []
+
         self.handle_input()
 
-        self.vy += self.gravity
-
-        if self.vy > 24:
-            self.vy = 24
-        
+        # 1. Apply Horizontal Movement
         self.rect.x += self.vx
-        self.rect.y += self.vy
+        self.check_collision_x(tiles)
 
-        if self.rect.bottom >= 550:
-            self.rect.bottom = 550
-            self.vy = 0
-            self.on_ground = True
+        # 2. Apply Gravity & Vertical Movement
+        self.vy += self.gravity
+        if self.vy > 16:
+            self.vy = 16
+
+        self.rect.y += self.vy
+        
+        # 3. Apply Vertical Collisions
+        self.on_ground = False
+        self.check_collision_y(tiles)
+
+    def check_collision_x(self, tiles):
+        for tile in tiles:
+            if self.rect.colliderect(tile.rect):
+                if self.vx > 0: # Moving Right
+                    self.rect.right = tile.rect.left
+                elif self.vx < 0: # Moving Left
+                    self.rect.left = tile.rect.right
+
+    def check_collision_y(self, tiles):
+        for tile in tiles:
+            if self.rect.colliderect(tile.rect):
+                if self.vy > 0: # Falling onto floor
+                    self.rect.bottom = tile.rect.top
+                    self.vy = 0
+                    self.on_ground = True
+                elif self.vy < 0: # Jumping into ceiling
+                    self.rect.top = tile.rect.bottom
+                    self.vy = 0
+                    

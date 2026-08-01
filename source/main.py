@@ -1,5 +1,6 @@
 from text.text import Text
 from entities.player import Player
+from world.level import Level
 import pygame
 import sys
 
@@ -8,21 +9,24 @@ pygame.init()
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption("Nanoventures Devlog 1")
+pygame.display.set_caption("Nanoventures - Build 2")
 
 clock = pygame.time.Clock()
 fps = 60
 
-all_sprites = pygame.sprite.Group()
+# Load Level
+level = Level("assets/levels/level1.nvl")
 
-player = Player(100, 100)
+# Spawn player at level's designated spawn point
+player = Player(*level.player_spawn)
+
+all_sprites = pygame.sprite.Group()
 all_sprites.add(player)
 
-title_font = Text("assets/fonts/cressida.ttf", 40, (255, 255, 255))
-hud_font = Text("assets/fonts/montserrat.ttf", 12, (125, 125, 125))
+title_font = Text("assets/fonts/cressida.ttf", 36, (255, 255, 255))
+hud_font = Text("assets/fonts/montserrat.ttf", 10, (200, 200, 200))
 
 score = 0
-
 running = True
 
 while running:
@@ -30,15 +34,16 @@ while running:
         if event.type == pygame.QUIT:
             running = False
     
-    all_sprites.update()
+    all_sprites.update(level.tiles)
 
-    screen.fill("black")
+    screen.fill(level.bg_color)
 
-    pygame.draw.line(screen, (0, 255, 0), (0, 550), (SCREEN_WIDTH, 550), 2)
+    level.tiles.draw(screen)
     all_sprites.draw(screen)
 
     title_font.draw(screen, "Nanoventures", 300, 20)
-    hud_font.draw(screen, "Development Log 1", 300, 60)
+    hud_font.draw(screen, "Development Log 1.5", 300, 60)
+    hud_font.draw(screen, f"Level: {level.level_name}", 300, 73)
     hud_font.draw(screen, f"Score: {score}", 20, 20)
     hud_font.draw(screen, f"FPS: {int(clock.get_fps())}", 730, 20)
 
